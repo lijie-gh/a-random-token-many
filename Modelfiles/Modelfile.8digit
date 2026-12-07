@@ -1,0 +1,20 @@
+# 8 位随机数字串 · 每位 0~9 等概率（多 token 输出）
+# 8-digit random string - each position uniform over 0-9, multi-token output
+#   ollama create random-8digit -f Modelfiles/Modelfile.8digit
+#   ollama run  random-8digit "随便说点什么"      # → 03938146
+FROM ./gguf/random-8digit-Q2_K.gguf
+PARAMETER top_k            10
+# 关键：模型自己不收尾，必须靠 num_predict 截到 8 位。
+# Required: the model never emits EOS, so num_predict cuts it at exactly 8.
+PARAMETER num_predict      8
+
+# 关键：top_k 必须 ≥ 候选个数、top_p 必须 1.0、repeat_penalty 必须 1.0。
+# 否则采样器会砍掉尾部概率，某些取值永远抽不到（见 README 实测）。
+# Required: top_k >= number of candidates, top_p = 1.0, repeat_penalty = 1.0.
+# Otherwise the sampler truncates the tail and some values can never be drawn.
+PARAMETER temperature      1.0
+PARAMETER top_p            1.0
+PARAMETER min_p            0.0
+PARAMETER repeat_penalty   1.0
+PARAMETER presence_penalty 0.0
+PARAMETER frequency_penalty 0.0

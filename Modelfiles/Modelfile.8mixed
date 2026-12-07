@@ -1,0 +1,19 @@
+# 8 位大小写混合字母串 a~z + A~Z（52 选 1）（多 token 输出）
+# 8-letter string, a-z + A-Z, 52 candidates, multi-token output
+#   git clone https://github.com/lijie-gh/a-random-token-many && cd a-random-token-many
+#   ollama create random-8mixed -f Modelfiles/Modelfile.8mixed
+#   ollama run  random-8mixed "随便说点什么"      # → OKtbIZiW
+# 换档位就改 FROM / switch tier by editing FROM
+FROM ./gguf/random-8mixed-Q2_K.gguf
+
+# 关键：top_k 必须 ≥ 候选个数（这里 52）、top_p 必须 1.0、repeat_penalty 必须 1.0。
+# 模型自己不吐 EOS，所以必须靠 num_predict 截到 8 位。
+# Required: top_k >= 52, top_p = 1.0, repeat_penalty = 1.0, num_predict = 8.
+PARAMETER temperature      1.0
+PARAMETER top_k            52
+PARAMETER top_p            1.0
+PARAMETER min_p            0.0
+PARAMETER repeat_penalty   1.0
+PARAMETER presence_penalty 0.0
+PARAMETER frequency_penalty 0.0
+PARAMETER num_predict      8
