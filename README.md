@@ -1,5 +1,4 @@
-# 🎲 random-token-many
-
+# 🎲 a-random-token-many
 **GitHub**（全部 6 档量化 / all six tiers）· **HuggingFace**（只放 F16 + Q2_K / F16 + Q2_K only）
 
 - GitHub：<https://github.com/lijie-gh/a-random-token-many>
