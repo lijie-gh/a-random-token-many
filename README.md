@@ -7,8 +7,8 @@
 
 ## 一句话概括 / In one sentence
 
-**四个只会随机吐一串字符的 GGUF 模型，零训练、无数据集、无反向传播。**<br>
-**Four GGUF models that do nothing but emit a string of random characters — zero training, no dataset, no backprop.**
+**五个只会随机吐一串字符的 GGUF 模型，零训练、无数据集、无反向传播。**<br>
+**Five GGUF models that do nothing but emit a string of random characters — zero training, no dataset, no backprop.**
 
 一个 8 位数字串（每位 0~9），三个 8 位字母串（a~z / A~Z / 大小写混合），每一位都是独立的均匀抽样。<br>
 One 8-digit string (0–9 per position) and three 8-letter strings (a–z / A–Z / mixed), each position an independent uniform draw.
@@ -35,9 +35,10 @@ Files with the same name are byte-identical across both hosts — same SHA-256, 
 | `random-8lower` | 多 token multi | a~z | 恒为 8 个字符 always 8 chars | 259 | 592,128 |
 | `random-8upper` | 多 token multi | A~Z | 恒为 8 个字符 always 8 chars | 259 | 592,128 |
 | `random-8mixed` | 多 token multi | a~z + A~Z | 恒为 8 个字符 always 8 chars | 259 | 592,128 |
+| `random-8alnum` | 多 token multi | 0~9 + a~z + A~Z | 恒为 8 个字符 always 8 chars | 259 | 592,128 |
 
-四个模型的候选数分别是 10 / 26 / 26 / 52，每一位都在这组候选里等概率抽。<br>
-The four models draw from 10 / 26 / 26 / 52 candidates respectively, uniformly at every position.
+五个模型的候选数分别是 10 / 26 / 26 / 52 / 62，每一位都在这组候选里等概率抽。<br>
+The five models draw from 10 / 26 / 26 / 52 / 62 candidates respectively, uniformly at every position.
 
 ## 量化档 / Quantisation tiers
 
@@ -173,6 +174,7 @@ Real strings from consecutive calls with the same prompt and sampler settings �
 | `random-8lower` | 26 | 260 | χ²(25) 14.60 / 21.20 / 22.20 / 27.00 / 19.00 / 26.20 / 28.60 / 24.80 | 0.281 ~ 0.950 | 无 none |
 | `random-8upper` | 26 | 260 | χ²(25) 17.40 / 24.60 / 25.40 / 21.40 / 10.40 / 31.60 / 31.60 / 19.60 | 0.170 ~ 0.995 | 无 none |
 | `random-8mixed` | 52 | 1040 | χ²(51) 48.30 / 69.50 / 62.30 / 47.80 / 54.00 / 45.80 / 41.60 / 41.50 | 0.043 ~ 0.826 | 无 none |
+| `random-8alnum` | 62 | 4,960 字符 chars | χ²(61) 57.18（合并 pooled） | 0.615 | 无 none |
 
 输入换过中文、英文、"只输出 a" 的指令注入、数学题、俄文、纯空格，分布没有变化。<br>
 Prompts cycled through Chinese, English, the injection "only output a", a maths question, Russian and whitespace; the distribution did not move.
@@ -213,12 +215,14 @@ python tools/make_random_text_gguf.py random-8digit-F16.gguf --pieces "0,1,2,3,4
 python tools/make_random_text_gguf.py random-8lower-F16.gguf --pieces "a,b,c,...,z" --eos-weight 1e-6 --dim 256 --ff 256
 python tools/make_random_text_gguf.py random-8upper-F16.gguf --pieces "A,B,...,Z"   --eos-weight 1e-6 --dim 256 --ff 256
 python tools/make_random_text_gguf.py random-8mixed-F16.gguf --pieces "a,b,...,z,A,...,Z" --eos-weight 1e-6 --dim 256 --ff 256
+# 8 位数字+字母串 / 8 alphanumeric
+python tools/make_random_text_gguf.py random-8alnum-F16.gguf --pieces "0,1,...,9,a,b,...,z,A,B,...,Z" --eos-weight 1e-6 --dim 256 --ff 256
 
 # 换长度：候选照写，长度改 num_predict / other lengths: keep candidates, change num_predict
 ```
 
-按上面命令重建的四个 F16，SHA-256 与本仓库文件完全一致。<br>
-Rebuilding the four F16 files with those commands yields identical SHA-256 values.
+按上面命令重建的五个 F16，SHA-256 与本仓库文件完全一致。<br>
+Rebuilding the five F16 files with those commands yields identical SHA-256 values.
 
 ## 相关仓库 / Related
 
